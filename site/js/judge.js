@@ -3,7 +3,7 @@ import {VAL,NAME,other,sacrifice,tactic,threat,describe,play,parse,see} from './
 export const LABEL={brilliant:['!!','Brilliant','A sound sacrifice'],great:['!','Great','The only good move'],best:['★','Best','The engine\'s choice'],good:['✓','Good','Costs almost nothing'],tricky:['!?','Tricky','Not best, but sets a real problem'],book:['B','Book','A known opening move'],inaccuracy:['?!','Inaccuracy','Costs a little'],mistake:['?','Mistake','Costs a lot'],miss:['×','Miss','Lets the opponent\'s error go'],blunder:['??','Blunder','Costs the game or close to it']};
 export const BAD=['inaccuracy','mistake','miss','blunder'];
 export const win=cp=>100/(1+Math.exp(-0.00368208*Math.max(-1500,Math.min(1500,cp))));
-export const fmt=e=>e.mate?(e.mate>0?'M':'-M')+Math.abs(e.mate):Math.abs(e.cp)>=9999?(e.cp>0?'1-0':'0-1'):(e.cp>0?'+':e.cp<0?'-':'')+(Math.abs(e.cp)/100).toFixed(1);
+export const fmt=e=>e.mate?(e.mate>0?'M':'-M')+Math.abs(e.mate):Math.abs(e.cp)>=9999?(e.cp>0?'1-0':'0-1'):(Math.abs(e.cp)<5?'':e.cp>0?'+':'-')+(Math.abs(e.cp)/100).toFixed(1);
 const uci=m=>m.from+m.to+(m.promotion||'');
 // moves: chess.js verbose moves. evals: one per position, moves.length+1. isBook(fen) says if a position is in the book.
 export function judge(moves,evals,isBook=()=>false){

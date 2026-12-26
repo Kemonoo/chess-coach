@@ -11,3 +11,10 @@ export function setBar(el,e,side){if(!el)return;const w=win(e.cp);el.classList.t
 export const when=t=>{const d=(Date.now()-t)/864e5;return d<1&&new Date(t).getDate()===new Date().getDate()?'today':d<2?'yesterday':d<7?Math.floor(d)+' days ago':new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:d>300?'numeric':undefined})};
 export const secs=s=>s==null?'':s<60?`${s} s left`:`${Math.ceil(s/60)} min left`;
 export const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+const PIECE={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
+// A move in plain words: "rook takes the bishop on b4".
+export const words=m=>m.san.startsWith('O-O')?`castles ${m.san.startsWith('O-O-O')?'queenside':'kingside'}`:`${PIECE[m.piece]} ${m.captured?`takes the ${PIECE[m.captured]} on`:'to'} ${m.to}${m.promotion?` and becomes a ${PIECE[m.promotion]}`:''}`;
+// Coach text where each named move in refs ({m, bad}) can be hovered or tapped to see it on the board (Board.names).
+export function coach(box,t,x,refs=[],before=''){let h=esc(t),p=esc(x);refs.forEach((r,i)=>{const re=new RegExp('(?<![\\w-])'+r.m.san.replace(/[+*]/g,'\\$&')+'(?![\\w+#=-])'),put=`\u0001${i}\u0001`;if(re.test(h))h=h.replace(re,put);if(re.test(p))p=p.replace(re,put)});
+ const show=s=>s.replace(/\u0001(\d+)\u0001/g,(_,i)=>{const{m,bad}=refs[i];return`<button type="button" class="mv${bad?' bad':''}" data-mv="${i}" aria-label="${m.san}, ${words(m)}. Show on the board" title="${words(m)}">${m.san}</button>`});
+ box.refs=refs;box.innerHTML=`${before}<div><h2>${show(h)}</h2><p>${show(p)}</p></div>`}

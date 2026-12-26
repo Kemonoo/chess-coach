@@ -7,9 +7,18 @@ const brushes={green:{key:'g',color:'#1fa37a',opacity:.9,lineWidth:10},red:{key:
 export const HINT=['Hint','Show where it goes'];
 export class Board{constructor(el,{side='w',onMove,still}={}){el.classList.add('bd');this.el=el;this.side=side;this.onMove=onMove;this.g=Chessground(el,{coordinates:!still,viewOnly:!!still,animation:{enabled:!matchMedia('(prefers-reduced-motion:reduce)').matches,duration:180},orientation:side==='w'?'white':'black',highlight:{lastMove:true,check:true},premovable:{enabled:false},drawable:{enabled:!still,brushes},movable:{free:false,color:undefined,events:{after:(a,b)=>this.moved(a,b)}}})}
  // can: may the side to move be played on the board?
- set({fen,last,label,arrow,wrong,hint,can=false,side}){if(side)this.side=side;if(this.fen&&last&&fen!==this.fen)moveSound(this.fen,fen,last);const mine=this.fen===fen?this.g.state.drawable.shapes:[];this.fen=fen;const c=fen.split(' ')[1]==='w'?'white':'black';this.el.style.setProperty('--last',label?COLOR[label]:'#e8c33a');
+ set(o){const{fen,last,side}=o;if(side)this.side=side;if(this.fen&&last&&fen!==this.fen)moveSound(this.fen,fen,last);const mine=this.fen===fen?this.g.state.drawable.shapes:[];this.fen=fen;this.now=o;this.peeking=false;this.paint(o,mine)}
+ paint({fen,last,label,arrow,wrong,hint,can=false},mine){const c=fen.split(' ')[1]==='w'?'white':'black';this.el.style.setProperty('--last',label?COLOR[label]:'#e8c33a');
   this.g.set({drawable:{shapes:mine},fen:fen.split(' ')[0],orientation:this.side==='w'?'white':'black',turnColor:c,lastMove:last?[last.slice(0,2),last.slice(2,4)]:undefined,highlight:{lastMove:true,check:true,custom:hint?new Map([[hint,'hint']]):new Map()},check:new Chess(fen).inCheck(),movable:{color:can?c:undefined,dests:can?dests(fen):new Map()}});
   const s=[];if(arrow)s.push({orig:arrow.slice(0,2),dest:arrow.slice(2,4),brush:'green'});if(wrong)s.push({orig:wrong.slice(0,2),dest:wrong.slice(2,4),brush:'red'});if(label&&last)s.push(badge(last.slice(2,4),label));this.g.setAutoShapes(s)}
+ // Show a move named in the text, then put the board back.
+ peek({m,bad}){const mine=this.mine=this.peeking?this.mine:this.g.state.drawable.shapes,same=m.before===this.fen,u=m.from+m.to;this.peeking=true;this.paint({fen:m.before,last:same?this.now.last:null,can:same&&this.now.can,[bad?'wrong':'arrow']:u},same?mine:[])}
+ unpeek(){if(this.peeking){this.peeking=false;this.paint(this.now,this.mine)}}
+ names(box){let tapped=null;const at=e=>e.target.closest?.('[data-mv]'),show=b=>this.peek(box.refs[b.dataset.mv]);
+  box.onpointerover=e=>{const b=at(e);if(b&&e.pointerType==='mouse')show(b)};box.onpointerout=e=>{if(at(e)&&e.pointerType==='mouse')this.unpeek()};
+  box.addEventListener('focusin',e=>{const b=at(e);if(b?.matches(':focus-visible'))show(b)});box.addEventListener('focusout',()=>{tapped=null;this.unpeek()});
+  box.onclick=e=>{const b=at(e);if(!b||e.pointerType==='mouse')return;if(tapped===b){tapped=null;this.unpeek()}else{tapped=b;show(b)}};
+  this.off=e=>{if(!at(e)){tapped=null;this.unpeek()}};document.addEventListener('pointerdown',this.off,true)}
  async moved(a,b){const ms=new Chess(this.fen).moves({verbose:true}).filter(m=>m.from===a&&m.to===b);let pr='';if(ms[0]?.promotion){pr=await this.ask(ms[0].color);if(!pr){this.g.set({fen:this.fen.split(' ')[0],turnColor:ms[0].color==='w'?'white':'black',movable:{dests:dests(this.fen)}});return}}this.onMove?.(a+b+pr)}
  ask(c){return new Promise(r=>{const d=document.createElement('div');d.className='promo';d.innerHTML=[['q','queen'],['r','rook'],['b','bishop'],['n','knight']].map(([k,n])=>`<button value="${k}" aria-label="${n}"><piece class="${n} ${c==='w'?'white':'black'}"></piece></button>`).join('')+'<button value="">Cancel</button>';d.onclick=e=>{const b=e.target.closest('button');if(b){d.remove();r(b.value)}};this.el.parentElement.append(d);d.querySelector('button').focus()})}
- flip(){this.side=this.side==='w'?'b':'w';this.g.toggleOrientation()}destroy(){this.g.destroy()}}
+ flip(){this.side=this.side==='w'?'b':'w';this.g.toggleOrientation()}destroy(){if(this.off)document.removeEventListener('pointerdown',this.off,true);this.g.destroy()}}

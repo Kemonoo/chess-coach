@@ -12,3 +12,5 @@ Labels change? Raise VER in queue.js so stored reviews are re-judged.
 Licences: Stockfish and Chessground GPL-3; publishing the site means sharing its source.
 Online: https://kemonoo.github.io/chess-coach/ (public repo Kemonoo/chess-coach). A push to main runs the tests and publishes `site/`.
 Progress is stored per browser; the backup file in Settings moves it.
+Move names in coach text: `coach(box,title,text,refs)` in ui.js + `Board.names`; hover or tap shows the move (red = mistake).
+Known problems, not built yet (26/12 feedback): opponent moves in lines come from the list of NAMED openings, not from real play. 201 of 4,173 lines contain an opponent move that loses a pawn or more, and "most useful first" really sorts by number of named variations. Proposed: count real Lichess games by rating, a separate "Punish this" group, and a page to browse all openings incl. the Cow (not in the list). Mock-up first.

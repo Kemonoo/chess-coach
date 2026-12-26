@@ -5,7 +5,7 @@ export const all=s=>tx(s,'readonly',o=>o.getAll());
 export const get=(s,id)=>tx(s,'readonly',o=>o.get(id));
 export const put=(s,...v)=>tx(s,'readwrite',o=>{for(const x of v)o.put(x)});
 export const clear=s=>tx(s,'readwrite',o=>o.clear());
-const DEF={site:'chesscom',user:'',keep:100,review:15,depth:14,engines:Math.max(1,Math.min(6,Math.floor((navigator.hardwareConcurrency||2)/2))),theme:'auto',token:'',volume:80,puzzle:0,paused:false,done:{}};
+const DEF={site:'chesscom',user:'',keep:100,review:15,depth:14,engines:Math.max(1,Math.min(6,Math.floor((navigator.hardwareConcurrency||2)/2))),theme:'auto',token:'',volume:80,band:'auto',puzzle:0,paused:false,done:{}};
 export const cfg={...DEF,...JSON.parse(localStorage.getItem('cc')||'{}')};
 export const save=(o={})=>{Object.assign(cfg,o);localStorage.setItem('cc',JSON.stringify(cfg))};
 export async function backup(){const{token,...rest}=cfg;return JSON.stringify({app:'chess-coach',cfg:rest,games:await all('games'),analysis:await all('analysis'),cards:await all('cards')})}

@@ -6,7 +6,7 @@ Free chess game review, opening trainer and coach that runs entirely in the brow
 
 - Loads public games from Chess.com or Lichess by username, or from a pasted PGN.
 - Reviews them with Stockfish 19: evaluation bar, move labels from brilliant to blunder, key moments, accuracy.
-- Shows win rates per opening and trains opening lines from memory.
+- Shows win rates per opening and trains opening lines from memory, against the moves people at your level really play.
 - Builds training from your own mistakes, plus puzzles for the tactics you miss.
 
 Games, reviews and progress stay in your browser. Settings has a backup file for moving them to another device.
@@ -29,6 +29,6 @@ This project is GPL-3.0-or-later (see `LICENSE`). It includes:
 | Pieces by Colin M.L. Burnett | GPL-2.0-or-later |
 | [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) font | OFL-1.1, text in `site/vendor/LICENSES.txt` |
 | [Impact Sounds](https://kenney.nl/assets/impact-sounds) and [Interface Sounds](https://kenney.nl/assets/interface-sounds) by Kenney, mixed | CC0 |
-| [Opening names](https://github.com/lichess-org/chess-openings) and [puzzles](https://database.lichess.org/#puzzles) by Lichess | CC0 |
+| [Games](https://database.lichess.org/#standard_games) (how often moves are played), [opening names](https://github.com/lichess-org/chess-openings) and [puzzles](https://database.lichess.org/#puzzles) by Lichess | CC0 |
 
 Not affiliated with Chess.com, Lichess or Chessigma.

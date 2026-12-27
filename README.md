@@ -28,7 +28,7 @@ This project is GPL-3.0-or-later (see `LICENSE`). It includes:
 | [chess.js 1.4.0](https://github.com/jhlywa/chess.js) by Jeff Hlywa | BSD-2-Clause, text in `site/vendor/LICENSES.txt` |
 | Pieces by Colin M.L. Burnett | GPL-2.0-or-later |
 | [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) font | OFL-1.1, text in `site/vendor/LICENSES.txt` |
-| [Impact Sounds](https://kenney.nl/assets/impact-sounds) and [Interface Sounds](https://kenney.nl/assets/interface-sounds) by Kenney, mixed | CC0 |
+| Chess Pieces Move ([close](https://freesound.org/s/733927/), [far](https://freesound.org/s/733932/)) by JJTaynos, cut and mixed | CC0 |
 | [Games](https://database.lichess.org/#standard_games) (how often moves are played), [opening names](https://github.com/lichess-org/chess-openings) and [puzzles](https://database.lichess.org/#puzzles) by Lichess | CC0 |
 
 Not affiliated with Chess.com, Lichess or Chessigma.

@@ -6,7 +6,7 @@ Run: double-click `Start Chess Coach.cmd`, or `node serve.mjs site`, then http:/
 - Tests: `node --test tests/*.test.mjs`; `tests/tactics-score.mjs` scores tactic detection against Lichess tags; `tests/weak.mjs` prints labels for weak games.
 Tactic detection vs Lichess tags: hanging 100%, skewer 87%, fork 85%, trapped 73%, discovered 53%, pin 44%.
 Not tested: "players near you" numbers (need a Lichess token).
-Hints are two steps everywhere (mark the piece, then the arrow). Sounds: `sound.js`, all board changes go through `Board.set`; files in `site/sounds` (Kenney, CC0). `vendor/chessground.js` is changed: L-shaped knight arrows.
+Hints are two steps everywhere (mark the piece, then the arrow). Sounds: `sound.js`, all board changes go through `Board.set`; files in `site/sounds` = set 2a, chosen 27/12, cut from real CC0 Freesound chess recordings by `tools/build-sounds.py`. Kemonoo wants heavy hardwood knocks: no chimes, no computer-made tones. Answer sounds wait for the move to land. `vendor/chessground.js` is changed: L-shaped knight arrows.
 Testing: use `node serve.mjs site 5178`, a separate address, so real progress on 5177 stays untouched.
 Labels change? Raise VER in queue.js so stored reviews are re-judged.
 Licences: Stockfish and Chessground GPL-3; publishing the site means sharing its source.

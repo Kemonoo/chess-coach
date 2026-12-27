@@ -39,16 +39,16 @@ export class Book{constructor(d){this.d=d;this.at=new Map(d.pos.map((p,i)=>[p[0]
    const name=fens.map(x=>this.node(x)?.name).filter(Boolean).at(-1)||family;out.push({id:`line:${c}:${uci.join('')}`,name,short:short(name,family),vs:vs.slice(-2).join(', '),uci,fens,named:Math.min(real,uci.length),p,group:slip?'punish':'main',slip})};
   const start=u=>{let f=START;const F=[f];for(const x of u){const m=play(f,x);if(!m)return;f=m.after;F.push(f)}walk(u,F,1,null,0,[])};if(prefix)start(prefix.split(' '));const own=out.length;start(N[1].split(' '));for(const l of out.slice(0,own))l.spot=true;
   const seen=new Set();return out.filter(l=>!seen.has(l.id)&&seen.add(l.id)).slice(0,60)}
- named(family,c,prefix){const L=this.d.lines.filter(l=>!l[2]||l[2]===c).map(([n,u,only])=>({only,name:this.d.names[n][1],eco:this.d.names[n][0],uci:u.split(' ')})).filter(l=>is(l.name,family)||prefix&&l.uci.join(' ').startsWith(prefix+' '));
+ named(family,c,prefix){const L=this.d.lines.filter(l=>!l[2]||l[2]===c).map(([n,u,only,group])=>({only,part:group,name:this.d.names[n][1],eco:this.d.names[n][0],uci:u.split(' ')})).filter(l=>is(l.name,family)||prefix&&l.uci.join(' ').startsWith(prefix+' '));
   const keys=L.map(l=>l.uci.join(' '));const out=[];
   for(const[i,l]of L.entries()){if(keys.some((k,j)=>j!==i&&k.startsWith(keys[i]+' ')))continue;let fen=START,ok=true,w=0,worst=0,fens=[fen];
    for(const u of l.uci){const n=this.node(fen),k=n.kids.find(k=>k.uci===u);if(!l.only&&fen.split(' ')[1]===c&&this.cost(n,k,c)>SOUND){ok=false;break}const x=this.cost(n,k,fen.split(' ')[1]);if(fens.length<=8)w+=Math.log(1+k.w);if(fen.split(' ')[1]!==c){w-=x/50;worst=Math.max(worst,x)}fen=play(fen,u).after;fens.push(fen)}
    if(!ok)continue;const named=l.uci.length,uci=l.uci.slice();for(const u of this.node(fen).pv.slice(0,5)){if(uci.length>=10&&(uci.length%2===1)===(c==='w'))break;const m=play(fen,u);if(!m)break;uci.push(u);fen=m.after;fens.push(fen)}
    if((uci.length%2===1)!==(c==='w')){uci.pop();fens.pop()}
    if(uci.filter((_,i)=>(i%2===0)===(c==='w')).length<3)continue;
-   out.push({group:l.only?'main':worst>=SLIP?'punish':'named',id:`line:${c}:${uci.join('')}`,name:l.name,short:short(l.name,family),eco:l.eco,uci,fens,named,w:w+(prefix&&uci.join(' ').startsWith(prefix+' ')?100:0)})}
+   out.push({group:l.part||(l.only?'main':worst>=SLIP?'punish':'named'),id:`line:${c}:${uci.join('')}`,name:l.name,short:short(l.name,family),eco:l.eco,uci,fens,named,w:w+(prefix&&uci.join(' ').startsWith(prefix+' ')?100:0)})}
   const seen=new Set();return out.filter(l=>!seen.has(l.id)&&seen.add(l.id)).sort((a,b)=>b.w-a.w)}}
-let book;export const loadBook=()=>book??=fetch('data/book.json?v=2').then(r=>r.json()).then(d=>new Book(d));
+let book;export const loadBook=()=>book??=fetch('data/book.json?v=3').then(r=>r.json()).then(d=>new Book(d));
 export function summary(games,walks){const G=new Map();for(const g of games){if(!g.you||g.start)continue;const w=walks.get(g.id),k=g.you+'|'+w.family;let o=G.get(k);if(!o)G.set(k,o={key:k,family:w.family,color:g.you,games:[],w:0,d:0,l:0,left:0,spots:new Map()});
   o.games.push(g);const r=g.result==='1/2-1/2'?'d':(g.result==='1-0')===(g.you==='w')?'w':'l';if(g.result!=='*')o[r]++;
   if(w.leave){o.left++;const s=o.spots.get(w.leave.epd)||{fen:w.leave.fen,ply:w.leave.ply,prefix:g.moves.slice(0,w.leave.ply).join(' '),n:0,moves:{},games:[]};s.n++;s.moves[w.leave.uci]=(s.moves[w.leave.uci]||0)+1;s.games.push(g.id);o.spots.set(w.leave.epd,s)}}

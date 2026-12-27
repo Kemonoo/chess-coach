@@ -9,4 +9,4 @@ test('lines from real play',()=>{for(const[f,c]of[['Italian Game','w'],['Italian
  for(const l of M)for(let i=0;i<l.named;i++)if((i%2===0)!==(c==='w')){const n=b.node(l.fens[i]),k=n.kids.find(k=>k.uci===l.uci[i]);assert.ok(b.cost(n,k,c==='w'?'b':'w')<120,l.id)}
  for(const l of P)assert.ok(l.slip.share>=.03&&l.slip.cost>=120);
  if(band===1)console.log(f,c,M.length,P.length,L.length,M.slice(0,3).map(l=>l.short+' ['+l.vs+'] '+l.p.toFixed(2)),P.slice(0,3).map(l=>l.vs+' '+l.p.toFixed(2)))}});
-test('the Cow',()=>{for(const c of'wb'){const L=b.lines('The Cow',c);assert.ok(L.length>=4&&L.every(l=>l.group==='main'&&l.uci.length%2===(c==='w'?1:0)))}});
+test('the Cow',()=>{for(const c of'wb'){const L=b.lines('The Cow',c);assert.ok(L.filter(l=>l.group==='main').length>=3&&L.filter(l=>l.group==='attack').length>=12&&L.every(l=>['main','attack'].includes(l.group)&&l.uci.length%2===(c==='w'?1:0)),c+L.length)}});

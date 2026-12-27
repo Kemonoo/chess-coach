@@ -9,10 +9,10 @@ export class Board{constructor(el,{side='w',onMove,still}={}){el.classList.add('
  el.addEventListener('pointerdown',()=>this.g.state.dom.bounds.clear(),true);this.side=side;this.onMove=onMove;this.g=Chessground(el,{coordinates:!still,viewOnly:!!still,animation:{enabled:!matchMedia('(prefers-reduced-motion:reduce)').matches,duration:180},orientation:side==='w'?'white':'black',highlight:{lastMove:true,check:true},premovable:{enabled:false},drawable:{enabled:!still,brushes},movable:{free:false,color:undefined,events:{after:(a,b)=>this.moved(a,b)}}})}
  // can: may the side to move be played on the board?
  set(o){const{fen,last,side}=o;if(side)this.side=side;if(this.fen&&last&&fen!==this.fen)moveSound(this.fen,fen,last);const mine=this.fen===fen?this.g.state.drawable.shapes:[];this.fen=fen;this.now=o;this.peeking=false;this.paint(o,mine)}
- paint({fen,last,label,arrow,wrong,hint,can=false},mine){const c=fen.split(' ')[1]==='w'?'white':'black';this.el.style.setProperty('--last',label?COLOR[label]:'#e8c33a');
+ paint({fen,last,label,arrow,wrong,ask,hint,can=false},mine){const c=fen.split(' ')[1]==='w'?'white':'black';this.el.style.setProperty('--last',label?COLOR[label]:'#e8c33a');
   this.g.set({drawable:{shapes:mine},fen:fen.split(' ')[0],orientation:this.side==='w'?'white':'black',turnColor:c,lastMove:last?[last.slice(0,2),last.slice(2,4)]:undefined,highlight:{lastMove:true,check:true,custom:hint?new Map([[hint,'hint']]):new Map()},check:new Chess(fen).inCheck(),movable:{color:can?c:undefined,dests:can?dests(fen):new Map()}});
-  this.marks({last,label,arrow,wrong})}
- marks({last,label,arrow,wrong}){const s=[];if(arrow)s.push({orig:arrow.slice(0,2),dest:arrow.slice(2,4),brush:'green'});if(wrong)s.push({orig:wrong.slice(0,2),dest:wrong.slice(2,4),brush:'red'});if(label&&last)s.push(badge(last.slice(2,4),label));this.g.setAutoShapes(s)}
+  this.marks({last,label,arrow,wrong,ask})}
+ marks({last,label,arrow,wrong,ask}){const s=[];if(ask)s.push({orig:ask.slice(0,2),dest:ask.slice(2,4),brush:'yellow'});if(arrow)s.push({orig:arrow.slice(0,2),dest:arrow.slice(2,4),brush:'green'});if(wrong)s.push({orig:wrong.slice(0,2),dest:wrong.slice(2,4),brush:'red'});if(label&&last)s.push(badge(last.slice(2,4),label));this.g.setAutoShapes(s)}
  // New engine arrow only: leaves the pieces alone, so a drag in progress is not interrupted.
  point(arrow){this.now={...this.now,arrow};if(!this.peeking)this.marks(this.now)}
  // Show a move named in the text, then put the board back.

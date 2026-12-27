@@ -7,7 +7,7 @@ Free chess game review, opening trainer and coach that runs entirely in the brow
 - Loads public games from Chess.com or Lichess by username, or from a pasted PGN.
 - Reviews them with Stockfish 19: evaluation bar, move labels from brilliant to blunder, key moments, accuracy.
 - Shows win rates per opening and trains opening lines from memory, against the moves people at your level really play.
-- Builds training from your own mistakes, plus puzzles for the tactics you miss.
+- Coaches you: set a goal, see what costs you games, and do a daily training built from your own games, openings and puzzles.
 
 Games, reviews and progress stay in your browser. Settings has a backup file for moving them to another device.
 

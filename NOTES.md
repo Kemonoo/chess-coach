@@ -23,3 +23,8 @@ Coach, built 27/12 from mock-ups 1a + message and "Is it working?" of 1c, 2a, 3a
 - `view-coach.js`: home, goal, `todayView` (runs exercises in a row), safeView, winView. Mistakes, puzzles and lines are the normal views with a `flow` object ({n, secs, add, done}). The day's training is in localStorage `cc-day`; results per day in `cfg.log`, goal in `cfg.goal`.
 - `file.js`: optional self-updating file (Chrome and Edge on a computer), merges what another computer wrote before writing. Tested with a stand-in file, not yet with the real file window or Google Drive.
 - Games now keep clock times (`clk`, `base`); older stored games get them at the next sync.
+"Why" panel, built 27/12 from mock-ups 1a + 1b + 2b:
+- `why.js` (no screen, tests/why.test.mjs): scores the position after a move, and again with the other side's turn skipped. A threat is shown only if skipping gains 1.5 pawns or more AND wins something concrete (mate, a pin, or a capture). On 100 random book positions: 23 threats, 12 with no reason in words. The thresholds are guesses.
+- `view-why.js`: `whyPanel(box,board)` with `set(fen,eval)` or `line(fen,moves,title)`; `explain(fen,move)` runs on a second engine (`think`). Used in Explore, reviews, mistakes and puzzles; lessons and Fix this first use `explain` only.
+- Board: green 1 = best move, blue 2 = what it threatens, red ring = target, dashed = what stands behind it. `Board.later` holds back redraws while a named move is being shown.
+- Moves are written as a piece picture and square (`fig`, `mvb` in ui.js), never bare letters where there is a board. Lists of opening lines still use letters.

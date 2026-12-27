@@ -8,21 +8,27 @@ export const HINT=['Hint','Show where it goes'];
 export class Board{constructor(el,{side='w',onMove,still}={}){el.classList.add('bd');this.el=el;// The page above can grow without a resize, so measure the board again at every touch.
  el.addEventListener('pointerdown',()=>this.g.state.dom.bounds.clear(),true);this.side=side;this.onMove=onMove;this.g=Chessground(el,{coordinates:!still,viewOnly:!!still,animation:{enabled:!matchMedia('(prefers-reduced-motion:reduce)').matches,duration:180},orientation:side==='w'?'white':'black',highlight:{lastMove:true,check:true},premovable:{enabled:false},drawable:{enabled:!still,brushes},movable:{free:false,color:undefined,events:{after:(a,b)=>this.moved(a,b)}}})}
  // can: may the side to move be played on the board?
- set(o){const{fen,last,side}=o;if(side)this.side=side;if(this.fen&&last&&fen!==this.fen)moveSound(this.fen,fen,last);const mine=this.fen===fen?this.g.state.drawable.shapes:[];this.fen=fen;this.now=o;this.peeking=false;this.paint(o,mine)}
- paint({fen,last,label,arrow,wrong,ask,hint,can=false},mine){const c=fen.split(' ')[1]==='w'?'white':'black';this.el.style.setProperty('--last',label?COLOR[label]:'#e8c33a');
+ set(o){const{fen,last,side}=o;if(side)this.side=side;if(this.fen&&last&&fen!==this.fen)moveSound(this.fen,fen,last);const mine=this.fen===fen?this.g.state.drawable.shapes:[];this.fen=fen;this.now=o;this.peeking=false;this.wait?.clear();this.paint(o,mine)}
+ paint({fen,last,label,arrow,wrong,ask,hint,threat,plan,can=false},mine){const c=fen.split(' ')[1]==='w'?'white':'black';this.el.style.setProperty('--last',label?COLOR[label]:'#e8c33a');
   this.g.set({drawable:{shapes:mine},fen:fen.split(' ')[0],orientation:this.side==='w'?'white':'black',turnColor:c,lastMove:last?[last.slice(0,2),last.slice(2,4)]:undefined,highlight:{lastMove:true,check:true,custom:hint?new Map([[hint,'hint']]):new Map()},check:new Chess(fen).inCheck(),movable:{color:can?c:undefined,dests:can?dests(fen):new Map()}});
-  this.marks({last,label,arrow,wrong,ask})}
- marks({last,label,arrow,wrong,ask}){const s=[];if(ask)s.push({orig:ask.slice(0,2),dest:ask.slice(2,4),brush:'yellow'});if(arrow)s.push({orig:arrow.slice(0,2),dest:arrow.slice(2,4),brush:'green'});if(wrong)s.push({orig:wrong.slice(0,2),dest:wrong.slice(2,4),brush:'red'});if(label&&last)s.push(badge(last.slice(2,4),label));this.g.setAutoShapes(s)}
+  this.marks({last,label,arrow,wrong,ask,threat,plan})}
+ marks({last,label,arrow,wrong,ask,threat,plan}){const s=[];if(threat)s.push(...this.threat(threat,arrow));if(plan)s.push({orig:plan.slice(0,2),dest:plan.slice(2,4),brush:'blue'});if(ask)s.push({orig:ask.slice(0,2),dest:ask.slice(2,4),brush:'yellow'});if(arrow)s.push({orig:arrow.slice(0,2),dest:arrow.slice(2,4),brush:'green',...(threat?{label:{text:'1',fill:'#1fa37a'}}:{})});if(wrong)s.push({orig:wrong.slice(0,2),dest:wrong.slice(2,4),brush:'red'});if(label&&last)s.push(badge(last.slice(2,4),label));this.g.setAutoShapes(s)}
  // New engine arrow only: leaves the pieces alone, so a drag in progress is not interrupted.
- point(arrow){this.now={...this.now,arrow};if(!this.peeking)this.marks(this.now)}
+ point(arrow,threat=arrow===this.now.arrow?this.now.threat:null){this.now={...this.now,arrow,threat};if(!this.peeking)this.marks(this.now)}
+ // What the green move threatens: its next move in blue, the target ringed in red, a dashed line to what stands behind it.
+ threat({u,ring,beam,ghost},arrow){const s=[{orig:u.slice(0,2),dest:u.slice(2,4),brush:'blue',label:{text:arrow?'2':'!',fill:'#4a86d8'}}],k=this.side==='w'?1:-1;if(arrow&&ghost)s.push({orig:ghost.sq,piece:{role:ghost.role,color:ghost.color}});
+  if(beam){const[a,b]=beam,x=(b.charCodeAt(0)-a.charCodeAt(0))*100*k,y=(a[1]-b[1])*100*k,l=Math.max(Math.abs(x),Math.abs(y))/100;s.push({orig:a,customSvg:{html:`<line x1="${50+x/l*.55}" y1="${50+y/l*.55}" x2="${50+x}" y2="${50+y}" stroke="#d9463f" stroke-width="10" stroke-dasharray="22 14" opacity=".85"/>`}})}
+  if(ring)s.push({orig:ring,customSvg:{html:'<circle cx="50" cy="50" r="45" fill="none" stroke="#d9463f" stroke-width="9"/>'}});return s}
+ // Runs fn now, or once the board is back from showing a named move. A new position drops what was waiting.
+ later(k,fn){if(this.peeking)(this.wait??=new Map()).set(k,fn);else fn()}
  // Show a move named in the text, then put the board back.
- peek({m,bad}){const mine=this.mine=this.peeking?this.mine:this.g.state.drawable.shapes,same=m.before===this.fen,u=m.from+m.to;this.peeking=true;this.paint({fen:m.before,last:same?this.now.last:null,can:same&&this.now.can,[bad?'wrong':'arrow']:u},same?mine:[])}
- unpeek(){if(this.peeking){this.peeking=false;this.paint(this.now,this.mine)}}
- names(box){let tapped=null;const at=e=>e.target.closest?.('[data-mv]'),show=b=>this.peek(box.refs[b.dataset.mv]);
+ peek({m,bad,blue,last,done}){const mine=this.mine=this.peeking?this.mine:this.g.state.drawable.shapes,same=m.before===this.fen,u=m.from+m.to;this.peeking=true;this.paint(done?{fen:m.after,last:u}:{fen:m.before,last:same?this.now.last:last,can:same&&this.now.can,[bad?'wrong':blue?'plan':'arrow']:u},same?mine:[])}
+ unpeek(){if(this.peeking){this.peeking=false;this.paint(this.now,this.mine);const w=[...this.wait?.values()||[]];this.wait?.clear();w.forEach(f=>f())}}
+ names(box){const at=e=>e.target.closest?.('[data-mv]'),show=b=>this.peek(box.refs[b.dataset.mv]);
   box.onpointerover=e=>{const b=at(e);if(b&&e.pointerType==='mouse')show(b)};box.onpointerout=e=>{if(at(e)&&e.pointerType==='mouse')this.unpeek()};
-  box.addEventListener('focusin',e=>{const b=at(e);if(b?.matches(':focus-visible'))show(b)});box.addEventListener('focusout',()=>{tapped=null;this.unpeek()});
-  box.onclick=e=>{const b=at(e);if(!b||e.pointerType==='mouse')return;if(tapped===b){tapped=null;this.unpeek()}else{tapped=b;show(b)}};
-  this.off=e=>{if(!at(e)){tapped=null;this.unpeek()}};document.addEventListener('pointerdown',this.off,true)}
+  box.addEventListener('focusin',e=>{const b=at(e);if(b?.matches(':focus-visible'))show(b)});box.addEventListener('focusout',()=>{this.tapped=null;this.unpeek()});
+  box.onclick=e=>{const b=at(e);if(!b||e.pointerType==='mouse')return;if(this.tapped===b){this.tapped=null;this.unpeek()}else{this.tapped=b;show(b)}};
+  const off=e=>{if(!at(e)){this.tapped=null;this.unpeek()}};(this.offs??=[]).push(off);document.addEventListener('pointerdown',off,true)}
  async moved(a,b){const ms=new Chess(this.fen).moves({verbose:true}).filter(m=>m.from===a&&m.to===b);let pr='';if(ms[0]?.promotion){pr=await this.ask(ms[0].color);if(!pr){this.g.set({fen:this.fen.split(' ')[0],turnColor:ms[0].color==='w'?'white':'black',movable:{dests:dests(this.fen)}});return}}this.onMove?.(a+b+pr)}
- ask(c){return new Promise(r=>{const d=document.createElement('div');d.className='promo';d.innerHTML=[['q','queen'],['r','rook'],['b','bishop'],['n','knight']].map(([k,n])=>`<button value="${k}" aria-label="${n}"><piece class="${n} ${c==='w'?'white':'black'}"></piece></button>`).join('')+'<button value="">Cancel</button>';d.onclick=e=>{const b=e.target.closest('button');if(b){d.remove();r(b.value)}};this.el.parentElement.append(d);d.querySelector('button').focus()})}
- flip(){this.side=this.side==='w'?'b':'w';this.g.toggleOrientation()}destroy(){if(this.off)document.removeEventListener('pointerdown',this.off,true);this.g.destroy()}}
+ ask(c){return new Promise(r=>{const d=document.createElement('div');d.className='promo';d.innerHTML=[['q','queen'],['r','rook'],['b','bishop'],['n','knight']].map(([k,n])=>`<button value="${k}" class="cg-wrap" aria-label="${n}" title="${n}"><piece class="${n} ${c==='w'?'white':'black'}"></piece></button>`).join('')+'<button value="">Cancel</button>';d.onclick=e=>{const b=e.target.closest('button');if(b){d.remove();r(b.value)}};this.el.parentElement.append(d);d.querySelector('button').focus()})}
+ flip(){this.side=this.side==='w'?'b':'w';this.g.toggleOrientation()}destroy(){this.offs?.forEach(f=>document.removeEventListener('pointerdown',f,true));this.peeking=false;this.g.destroy()}}

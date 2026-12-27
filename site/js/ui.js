@@ -14,7 +14,12 @@ export const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 const PIECE={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
 // A move in plain words: "rook takes the bishop on b4".
 export const words=m=>m.san.startsWith('O-O')?`castles ${m.san.startsWith('O-O-O')?'queenside':'kingside'}`:`${PIECE[m.piece]} ${m.captured?`takes the ${PIECE[m.captured]} on`:'to'} ${m.to}${m.promotion?` and becomes a ${PIECE[m.promotion]}`:''}`;
+// A move as a small piece picture and its square: [king] d8. x = takes, + = check, # = checkmate.
+const pic=(p,c)=>`<span class="pic cg-wrap"><piece class="${PIECE[p]} ${c==='w'?'white':'black'}"></piece></span>`;
+export const fig=m=>`<span class="fig">${pic(m.piece,m.color)}${m.san.startsWith('O-O')?m.san.startsWith('O-O-O')?'castles long':'castles':(m.captured?'×':'')+m.to}${m.promotion?'='+pic(m.promotion,m.color):''}${/[+#]$/.exec(m.san)?.[0]||''}</span>`;
+// The same as a button that shows the move on the board; it belongs in a box with refs (Board.names).
+export const mvb=(i,m,bad,cls='')=>`<button type="button" class="mv ${bad?'bad ':''}${cls}" data-mv="${i}" aria-label="${m.san}, ${words(m)}. Show on the board" title="${m.san}: ${words(m)}">${fig(m)}</button>`;
 // Coach text where each named move in refs ({m, bad}) can be hovered or tapped to see it on the board (Board.names).
-export function coach(box,t,x,refs=[],before=''){let h=esc(t),p=esc(x);refs.forEach((r,i)=>{const re=new RegExp('(?<![\\w-])'+r.m.san.replace(/[+*]/g,'\\$&')+'(?![\\w+#=-])'),put=`\u0001${i}\u0001`;if(re.test(h))h=h.replace(re,put);if(re.test(p))p=p.replace(re,put)});
- const show=s=>s.replace(/\u0001(\d+)\u0001/g,(_,i)=>{const{m,bad}=refs[i];return`<button type="button" class="mv${bad?' bad':''}" data-mv="${i}" aria-label="${m.san}, ${words(m)}. Show on the board" title="${words(m)}">${m.san}</button>`});
+export function coach(box,t,x,refs=[],before=''){let h=esc(t),p=esc(x);refs.forEach((r,i)=>{const re=new RegExp('(?<![\\w-])(?<!\\bon )'+r.m.san.replace(/[+*]/g,'\\$&')+'(?![\\w+#=-])'),put=`\u0001${i}\u0001`;if(re.test(h))h=h.replace(re,put);if(re.test(p))p=p.replace(re,put)});
+ const show=s=>s.replace(/\u0001(\d+)\u0001/g,(_,i)=>{const{m,bad}=refs[i];return mvb(i,m,bad)});
  box.refs=refs;box.innerHTML=`${before}<div><h2>${show(h)}</h2><p>${show(p)}</p></div>`}

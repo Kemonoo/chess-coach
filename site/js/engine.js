@@ -12,8 +12,10 @@ let pool=[];
 export async function analyse(fens,evals,{depth,engines,job,onStep}){while(pool.length>engines)pool.pop().quit();while(pool.length<engines)pool.push(new Engine());
  let i=0;try{await Promise.all(pool.map(async e=>{while(i<fens.length&&!job.stop){const n=i++;if(evals[n])continue;evals[n]=finished(fens[n])||await e.eval(fens[n],depth);onStep?.()}}))}catch(err){pool.forEach(e=>e.quit());pool=[];throw err}
  return !fens.some((_,n)=>!evals[n])}
-let live,turn=0,busy=Promise.resolve();
-// Only the newest request matters; older ones are stopped and resolve to null.
-export async function look(fen,depth=18,info){const me=++turn;const f=finished(fen);live?.stop();await busy;if(me!==turn)return null;if(f){info?.(f);return f}live??=new Engine();
+// One engine that only cares about its newest request; older ones are stopped and resolve to null.
+function lane(){let live,turn=0,busy=Promise.resolve();
+ async function look(fen,depth=18,info){const me=++turn;const f=finished(fen);live?.stop();await busy;if(me!==turn)return null;if(f){info?.(f);return f}live??=new Engine();
  const p=live.eval(fen,depth,info&&(e=>me===turn&&info(e)));busy=p.catch(()=>{live=null});const r=await p;return me===turn?r:null}
-export const hush=()=>{turn++;live?.stop()};
+ return{look,hush:()=>{turn++;live?.stop()}}}
+// `look` scores the position on screen, `think` works out the reasons next to it.
+const A=lane(),C=lane();export const look=A.look,think=C.look,hush=()=>{A.hush();C.hush()};

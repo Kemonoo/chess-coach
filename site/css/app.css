@@ -53,3 +53,10 @@ cg-board square.hint{background:#f4b53f99;box-shadow:inset 0 0 0 4px #f4b53f}cg-
 .done{display:grid;grid-template-columns:minmax(0,1.3fr) 90px minmax(0,1.6fr);gap:4px 18px}
 @media(max-width:860px){.home{grid-template-columns:minmax(0,1fr)}.hero{padding:18px 16px;gap:16px}.hero h1,.huge{font-size:32px}.steps5{grid-template-columns:1fr}.st{grid-template-columns:62px 1fr;gap:0 12px;max-width:none;align-items:center}.st .mini.mini{width:62px;grid-row:span 2}.st b{align-self:end}.st .sm{align-self:start}.btn.big{width:100%}.wide{padding:16px}.pick2{grid-template-columns:1fr}.stage .drill{grid-template-columns:minmax(0,1fr)}.done{grid-template-columns:1fr auto}.done .mu{grid-column:1/-1;font-size:14px}.hero .seg button,.goal .seg button{flex:1 1 auto;padding:8px 9px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* moves as pictures, and why a move is good */
+.fig{white-space:nowrap}.pic.cg-wrap{display:inline-block;position:relative;width:1.4em;height:1.4em;vertical-align:-.38em;margin-right:.2em;border-radius:.28em;background:var(--lsq)}.pic.cg-wrap piece{inset:0;width:100%;height:100%}.promo button.cg-wrap piece{inset:6px;width:auto;height:auto}
+.why{display:grid;gap:14px}.why:empty{display:none}.key2{display:grid;grid-template-columns:24px 1fr;gap:9px 10px;align-items:start}.n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:800 14px Arial;color:#fff}.n.g{background:#1a8a67}.n.bl{background:#3d76c4}.n.rd{border:4px solid #d9463f}
+.ln{display:grid;gap:7px}.chips{display:flex;flex-wrap:wrap;gap:6px}.mv.chip{background:var(--p2);border-radius:8px;padding:5px 9px 5px 5px;margin:0;text-decoration:none}.mv.chip:hover,.mv.chip.on{background:var(--p2);box-shadow:0 0 0 3px var(--ac)}.tip{min-height:2.9em}.tip .code{white-space:nowrap}
+.why.tight{gap:10px;font-size:15px}
+.played{line-height:2}.played .mv{text-decoration:none;margin:0 1px}
+.moments .fig{font-size:.94em;letter-spacing:-.02em}.moments .pic.cg-wrap{width:1.2em;height:1.2em;vertical-align:-.28em;margin-right:.1em}@media(max-width:1180px) and (min-width:861px){.moments button{gap:8px;padding:7px}.moments .mini.mini{width:64px}}
